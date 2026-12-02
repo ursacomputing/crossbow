@@ -1,0 +1,945 @@
+!Job
+target: !Target
+  head: 944800c010faf93a10cf95e86e4094139e115c95
+  email: unknown
+  branch: gh-55906-zlib-1.4
+  remote: https://github.com/dremio/arrow.git
+  github_repo: dremio/arrow
+  version: 27.0.0.dev208
+  r_version: 26.0.1.100000208
+  no_rc_version: 27.0.0.dev208
+  no_rc_r_version: 26.0.1.100000208
+  no_rc_no_dev_version: 27.0.0
+  no_rc_semver_version: 27.0.0-dev208
+  no_rc_snapshot_version: 27.0.0-SNAPSHOT
+  so_version: '2700'
+tasks:
+  r-recheck-most: !Task
+    name: r-recheck-most
+    ci: github
+    template: r/github.recheck.yml
+    artifacts: []
+    params:
+      which: most
+
+  ########################### Release verification ############################
+
+  ######################## Linux verification #################################
+
+    branch: actions-ca707146f9-github-r-recheck-most
+    commit: d9085db759e93722e4160a65bdac99250b41aec7
+  test-conda-python-3.11: !Task
+    name: test-conda-python-3.11
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.11'
+        # Temporarily disable error on Warning: https://github.com/apache/arrow/issues/38239
+        # PYTEST_ARGS: "-W error -W 'ignore:Setting custom ClientSession:DeprecationWarning'"
+      image: conda-python
+    branch: actions-ca707146f9-github-test-conda-python-3.11
+    commit: fd4808dad03f0eb9dc7cdd46b2a1a4922c034111
+  test-r-alpine-linux-cran: !Task
+    name: test-r-alpine-linux-cran
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      image: alpine-linux-r
+
+    branch: actions-ca707146f9-github-test-r-alpine-linux-cran
+    commit: 8a3679c47a86cfeb0b6dfae615d36ae1856833c7
+  test-conda-python-3.14-pandas-nightly-numpy-nightly: !Task
+    name: test-conda-python-3.14-pandas-nightly-numpy-nightly
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.14'
+        PANDAS: nightly
+        NUMPY: nightly
+        # TODO can be removed once this is enabled by default in pandas >= 3
+        # This is to enable the Pandas feature.
+        # See: https://github.com/pandas-dev/pandas/pull/58459
+        PANDAS_FUTURE_INFER_STRING: '1'
+      # use the latest pandas release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-pandas
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.14-pandas-nightly-numpy-nightly
+    commit: 44cc3fb0cf8fcb5eb1ef8a05ccc332ae8777aa4b
+  test-ubuntu-22.04-cpp-emscripten: !Task
+    name: test-ubuntu-22.04-cpp-emscripten
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: ubuntu-cpp-emscripten
+
+    branch: actions-ca707146f9-github-test-ubuntu-22.04-cpp-emscripten
+    commit: 0428338e4439639278fe66f5e37cb049a0bd4cad
+  example-python-minimal-build-fedora-conda: !Task
+    name: example-python-minimal-build-fedora-conda
+    ci: github
+    template: python-minimal-build/github.linux.yml
+    artifacts: []
+    params:
+      type: minimal_build
+      image: minimal-fedora-conda
+    branch: actions-ca707146f9-github-example-python-minimal-build-fedora-conda
+    commit: 2175985493be697eb18f27508ab1666302bc39c0
+  test-fedora-42-cpp: !Task
+    name: test-fedora-42-cpp
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        FEDORA: 42
+      image: fedora-cpp
+
+    branch: actions-ca707146f9-github-test-fedora-42-cpp
+    commit: 1574e42dfaff6df8ce137e117598f98dea2ef345
+  r-binary-packages: !Task
+    name: r-binary-packages
+    ci: github
+    template: r/github.packages.yml
+    artifacts:
+    - r-libarrow-windows-x86_64-rtools40-26.0.1.100000208\.zip
+    - r-libarrow-windows-x86_64-rtools45-26.0.1.100000208\.zip
+    - r-libarrow-linux-x86_64-26.0.1.100000208\.zip
+    - r-libarrow-linux-arm64-26.0.1.100000208\.zip
+    - r-libarrow-darwin-arm64-26.0.1.100000208\.zip
+    - r-libarrow-darwin-x86_64-26.0.1.100000208\.zip
+    - r-pkg__bin__windows__contrib__4.5__arrow_26.0.1.100000208\.zip
+    - r-pkg__bin__windows__contrib__4.6__arrow_26.0.1.100000208\.zip
+    - r-pkg__bin__macosx__big-sur-x86_64__contrib__4.5__arrow_26.0.1.100000208\.tgz
+    - r-pkg__bin__macosx__big-sur-x86_64__contrib__4.6__arrow_26.0.1.100000208\.tgz
+    - r-pkg__bin__macosx__big-sur-arm64__contrib__4.5__arrow_26.0.1.100000208\.tgz
+    - r-pkg__bin__macosx__sonoma-arm64__contrib__4.6__arrow_26.0.1.100000208\.tgz
+    - r-pkg__src__contrib__arrow_26.0.1.100000208\.tar\.gz
+    params:
+      custom_version: Unset
+    branch: actions-ca707146f9-github-r-binary-packages
+    commit: 1d1a3d1e203ebf9b04053fe8ce69b7ff622cbb61
+  test-r-arrow-backwards-compatibility: !Task
+    name: test-r-arrow-backwards-compatibility
+    ci: github
+    template: r/github.linux.arrow.version.back.compat.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-arrow-backwards-compatibility
+    commit: 7174e0e017e33763bf5d9fe294d1c9e17f083545
+  test-ubuntu-22.04-cpp-no-threading: !Task
+    name: test-ubuntu-22.04-cpp-no-threading
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      flags: -e ARROW_ENABLE_THREADING=OFF
+      image: ubuntu-cpp
+
+    branch: actions-ca707146f9-github-test-ubuntu-22.04-cpp-no-threading
+    commit: 9ff6fd44b1568ac2346adad5c04feb9d46e63de5
+  test-build-cpp-fuzz: !Task
+    name: test-build-cpp-fuzz
+    ci: github
+    template: fuzz-tests/github.oss-fuzz.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-build-cpp-fuzz
+    commit: 3618f0d84cb53b79ed6a50b22f5b95050c01bad1
+  test-ubuntu-24.04-cpp-gcc-14: !Task
+    name: test-ubuntu-24.04-cpp-gcc-14
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        GCC: 14
+        UBUNTU: 24.04
+      # rapidjson 1.1.0 has an error caught by gcc 14.
+      # https://github.com/Tencent/rapidjson/issues/718
+      flags: -e CC=gcc-14 -e CXX=g++-14 -e RapidJSON_SOURCE=BUNDLED
+      image: ubuntu-cpp
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-cpp-gcc-14
+    commit: eb1c2b47b6f79faf49e4f9d6d949340694dcc0a4
+  test-debian-13-python-3-amd64: !Task
+    name: test-debian-13-python-3-amd64
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        DEBIAN: '13'
+      image: debian-python
+
+    branch: actions-ca707146f9-github-test-debian-13-python-3-amd64
+    commit: 7d0f644cc23e1d80f83d7bc2cf89b4207a5f8d4d
+  test-r-fedora-clang: !Task
+    name: test-r-fedora-clang
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      image: fedora-r-clang
+      # R-devel built from source with Clang, simulating CRAN's
+      # r-devel-linux-x86_64-fedora-clang environment
+      timeout: 180 # 3 hours - R-devel build from source takes time
+
+    branch: actions-ca707146f9-github-test-r-fedora-clang
+    commit: c3fa59aadb6f58ab7c0258796cf2181e298fb58b
+  test-r-extra-packages: !Task
+    name: test-r-extra-packages
+    ci: github
+    template: r/github.linux.extra.packages.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-extra-packages
+    commit: 3bf75380d73d8cf7266d4cd8bbfd94d2667e7666
+  test-r-offline-vendored: !Task
+    name: test-r-offline-vendored
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      flags: >-
+        -e ARROW_R_TEST_OFFLINE=true
+        -e NOT_CRAN=false
+        -e SKIP_VIGNETTES=true
+        -e ARROW_SOURCE_HOME=''
+        -e ARROW_WITH_BZ2=ON
+        -e ARROW_R_EXPECTED_FEATURES=dataset,parquet,json,mimalloc,re2,utf8proc,snappy,gzip,lz4,bz2
+      image: r
+      # A full libarrow build with 2 cores (NOT_CRAN=false) and no sccache
+      # (it's offline)
+      timeout: 180
+
+  # This one has -flto=auto
+    branch: actions-ca707146f9-github-test-r-offline-vendored
+    commit: 5e12118ee98340e5f6cd3316ed0e2540a18e7fb7
+  test-debian-experimental-cpp-gcc-15: !Task
+    name: test-debian-experimental-cpp-gcc-15
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARCH: amd64
+        DEBIAN: experimental
+        GCC: '15'
+        LLVM: '22'
+      image: debian-cpp
+
+    branch: actions-ca707146f9-github-test-debian-experimental-cpp-gcc-15
+    commit: 441a2a77092b02a489c6397687a575a823b26a35
+  test-r-versions: !Task
+    name: test-r-versions
+    ci: github
+    template: r/github.linux.versions.yml
+    artifacts: []
+    params:
+      MATRIX: ${{ matrix.r_version }}
+
+    branch: actions-ca707146f9-github-test-r-versions
+    commit: f0806fad8a1d823a53ccec6dd50dd33ca8d2f6d8
+  test-r-macos-as-cran: !Task
+    name: test-r-macos-as-cran
+    ci: github
+    template: r/github.macos.cran.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-macos-as-cran
+    commit: 2c007af091fbed748cf6979fa89800f4c86a47c3
+  test-conda-python-3.13-pandas-latest-numpy-2.1.3: !Task
+    name: test-conda-python-3.13-pandas-latest-numpy-2.1.3
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.13'
+        PANDAS: latest
+        NUMPY: 2.1.3
+        # ensure we have at least one build with parquet encryption disabled
+        PARQUET_REQUIRE_ENCRYPTION: OFF
+      # use the latest pandas release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-pandas
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.13-pandas-latest-numpy-2.1.3
+    commit: cf7a8201479dc2b68545c00523bab84f29d0e471
+  test-r-install-local-minsizerel: !Task
+    name: test-r-install-local-minsizerel
+    ci: github
+    template: r/github.macos-linux.local.yml
+    artifacts: []
+    params:
+      env:
+        CMAKE_BUILD_TYPE: MinSizeRel
+
+    branch: actions-ca707146f9-github-test-r-install-local-minsizerel
+    commit: 39943f7c36c15fcb2d2391ec1264c4f99953b0b1
+  test-conda-python-3.14-pandas-upstream_devel-numpy-nightly: !Task
+    name: test-conda-python-3.14-pandas-upstream_devel-numpy-nightly
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.14'
+        PANDAS: upstream_devel
+        NUMPY: nightly
+      # use the latest pandas release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-pandas
+
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.14-pandas-upstream_devel-numpy-nightly
+    commit: 7ab31511429fdc50767a7e3d87f0ad14cb336516
+  test-fedora-42-python-3: !Task
+    name: test-fedora-42-python-3
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        FEDORA: 42
+      image: fedora-python
+
+    branch: actions-ca707146f9-github-test-fedora-42-python-3
+    commit: 74fca662cbdf9313d3df238d8f730e8e6f6c7c27
+  test-ubuntu-c-glib: !Task
+    name: test-ubuntu-c-glib
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: ubuntu-c-glib
+    branch: actions-ca707146f9-github-test-ubuntu-c-glib
+    commit: 6221d42458f16e4e2f3e5b5638390e27a19e09fa
+  test-debian-ruby: !Task
+    name: test-debian-ruby
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: debian-ruby
+    branch: actions-ca707146f9-github-test-debian-ruby
+    commit: c7738901de13a5c81f0b978356572dd7bf31b305
+  test-ubuntu-24.04-cpp-gcc-13-bundled: !Task
+    name: test-ubuntu-24.04-cpp-gcc-13-bundled
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 24.04
+        GCC: 13
+      image: ubuntu-cpp-bundled
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-cpp-gcc-13-bundled
+    commit: f0dc5be41455e684a27b89621c22e2c1befc26d8
+  test-r-linux-as-cran: !Task
+    name: test-r-linux-as-cran
+    ci: github
+    template: r/github.linux.cran.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-linux-as-cran
+    commit: e9a817a31e88c2e1bab7a583f836bebbff2cdaae
+  test-r-devdocs: !Task
+    name: test-r-devdocs
+    ci: github
+    template: r/github.devdocs.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-devdocs
+    commit: d55d48e7457d773e3d1b1f3c35e806f1314f0341
+  test-conda-python-3.11-dask-upstream_devel: !Task
+    name: test-conda-python-3.11-dask-upstream_devel
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: 3.11
+        DASK: upstream_devel
+      # use the latest dask release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-dask
+
+    branch: actions-ca707146f9-github-test-conda-python-3.11-dask-upstream_devel
+    commit: ba1394d3ef6d366b02855d84581a64cc8c1816df
+  test-conda-cpp-valgrind: !Task
+    name: test-conda-cpp-valgrind
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      image: conda-cpp-valgrind
+
+    branch: actions-ca707146f9-github-test-conda-cpp-valgrind
+    commit: 9a9c7493f3a1970335929bebb93dd78ca3b3c200
+  test-conda-python-emscripten: !Task
+    name: test-conda-python-emscripten
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        PYTHON: 3.14
+      image: conda-python-emscripten
+
+    branch: actions-ca707146f9-github-test-conda-python-emscripten
+    commit: b7b44df64d780e23600d8554a601ee4a9e6e6d60
+  test-conda-python-3.13: !Task
+    name: test-conda-python-3.13
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.13'
+        # Temporarily disable error on Warning: https://github.com/apache/arrow/issues/38239
+        # PYTEST_ARGS: "-W error -W 'ignore:Setting custom ClientSession:DeprecationWarning'"
+      image: conda-python
+    branch: actions-ca707146f9-github-test-conda-python-3.13
+    commit: 5892845dcc6094d045ad4e28960b151050311c2d
+  test-build-vcpkg-win: !Task
+    name: test-build-vcpkg-win
+    ci: github
+    template: vcpkg-tests/github.windows.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-build-vcpkg-win
+    commit: 7b12b63b101cb481bb5315945c158125ef1b3c02
+  test-conda-python-3.14-cpython-debug: !Task
+    name: test-conda-python-3.14-cpython-debug
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: 3.14
+      image: conda-python-cpython-debug
+
+    branch: actions-ca707146f9-github-test-conda-python-3.14-cpython-debug
+    commit: 5856f70a9371122920c48e46cc862058ef299af0
+  test-ubuntu-24.04-python-3: !Task
+    name: test-ubuntu-24.04-python-3
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: '24.04'
+      image: ubuntu-python
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-python-3
+    commit: cfd334874e051d66b03428ab4a25c36775ea286a
+  test-r-wasm: !Task
+    name: test-r-wasm
+    ci: github
+    template: r/github.linux.r-wasm.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-wasm
+    commit: 87d08415ce0a24c8182fc4addcc00d70bf820ffe
+  test-debian-13-docs: !Task
+    name: test-debian-13-docs
+    ci: github
+    template: docs/github.linux.yml
+    artifacts:
+    - docs.tar.gz
+    params:
+      env:
+        JDK: 17
+      pr_number: Unset
+      image: debian-docs
+      publish: false
+    branch: actions-ca707146f9-github-test-debian-13-docs
+    commit: 6877c082b78737ac150fa977ff0bb9bf43ef5b90
+  test-r-m1-san: !Task
+    name: test-r-m1-san
+    ci: github
+    template: r/github.macos.m1san.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-m1-san
+    commit: 321b4b5324925a9cf0ed40ad80c54a337bd86d2a
+  test-conda-python-3.12-pandas-latest-numpy-latest: !Task
+    name: test-conda-python-3.12-pandas-latest-numpy-latest
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.12'
+        PANDAS: latest
+        NUMPY: latest
+        # ensure we have at least one build with parquet encryption disabled
+        PARQUET_REQUIRE_ENCRYPTION: OFF
+      # use the latest pandas release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-pandas
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.12-pandas-latest-numpy-latest
+    commit: 171a2dc2c003b42a0255d198b248f87959765dfd
+  test-r-linux-sanitizers: !Task
+    name: test-r-linux-sanitizers
+    ci: github
+    template: r/github.linux.sanitizers.yml
+    artifacts: []
+    params:
+      timeout: 240 # 4 hours
+
+    branch: actions-ca707146f9-github-test-r-linux-sanitizers
+    commit: 32b7839bf837c1dd41362fd158a5591f59b153b0
+  test-conda-python-3.12: !Task
+    name: test-conda-python-3.12
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.12'
+        # Temporarily disable error on Warning: https://github.com/apache/arrow/issues/38239
+        # PYTEST_ARGS: "-W error -W 'ignore:Setting custom ClientSession:DeprecationWarning'"
+      image: conda-python
+    branch: actions-ca707146f9-github-test-conda-python-3.12
+    commit: db6eb06c5e4916cf09fd8546f540063624c3c51c
+  test-conda-python-3.13-pandas-latest-numpy-latest: !Task
+    name: test-conda-python-3.13-pandas-latest-numpy-latest
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.13'
+        PANDAS: latest
+        NUMPY: latest
+        # ensure we have at least one build with parquet encryption disabled
+        PARQUET_REQUIRE_ENCRYPTION: OFF
+      # use the latest pandas release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-pandas
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.13-pandas-latest-numpy-latest
+    commit: 6ce2bb5b373d2f114e49f525dab1c98575c0b982
+  example-python-minimal-build-ubuntu-venv: !Task
+    name: example-python-minimal-build-ubuntu-venv
+    ci: github
+    template: python-minimal-build/github.linux.yml
+    artifacts: []
+    params:
+      type: minimal_build
+      image: minimal-ubuntu-venv
+
+  ########################### Python Wheels ############################
+
+
+
+    branch: actions-ca707146f9-github-example-python-minimal-build-ubuntu-venv
+    commit: 1444ec0cde899d1ed98846e5ea3f026d0b785c14
+  example-cpp-minimal-build-static: !Task
+    name: example-cpp-minimal-build-static
+    ci: github
+    template: cpp-examples/github.linux.yml
+    artifacts: []
+    params:
+      type: minimal_build
+      run: static
+    branch: actions-ca707146f9-github-example-cpp-minimal-build-static
+    commit: 9e1db5fc6f83b345c329f10fb96c419a71a75d56
+  test-conda-python-3.11-hdfs-3.5.0: !Task
+    name: test-conda-python-3.11-hdfs-3.5.0
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        HDFS: 3.5.0
+        PYTHON: '3.11'
+      image: conda-python-hdfs
+
+    branch: actions-ca707146f9-github-test-conda-python-3.11-hdfs-3.5.0
+    commit: 7d84bbfbdc21eae487a44b1d3a973c3c25b6cbb5
+  test-ubuntu-24.04-cpp-minimal-with-formats: !Task
+    name: test-ubuntu-24.04-cpp-minimal-with-formats
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 24.04
+      flags: -e ARROW_CSV=ON -e ARROW_PARQUET=ON
+      image: ubuntu-cpp-minimal
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-cpp-minimal-with-formats
+    commit: dbe6f9ad633a7635966258568713ee6c7706571d
+  test-r-depsource-system: !Task
+    name: test-r-depsource-system
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      flags: -e ARROW_DEPENDENCY_SOURCE=SYSTEM -e ARROW_GCS=OFF -e 
+        simdjson_SOURCE=BUNDLED -e xsimd_SOURCE=BUNDLED
+      image: ubuntu-r-only-r
+
+    branch: actions-ca707146f9-github-test-r-depsource-system
+    commit: 2655670a2dd2c2b30e86e597be8453e612a0967f
+  test-conda-python-3.11-pandas-2.2.2-numpy-2.0.2: !Task
+    name: test-conda-python-3.11-pandas-2.2.2-numpy-2.0.2
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.11'
+        PANDAS: 2.2.2
+        NUMPY: 2.0.2
+      image: conda-python-pandas
+    branch: 
+      actions-ca707146f9-github-test-conda-python-3.11-pandas-2.2.2-numpy-2.0.2
+    commit: 97da1cb77bba827f2ae6891cd07c8d3303f15342
+  test-debian-13-cpp-amd64: !Task
+    name: test-debian-13-cpp-amd64
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARCH: amd64
+        DEBIAN: '13'
+      image: debian-cpp
+
+    branch: actions-ca707146f9-github-test-debian-13-cpp-amd64
+    commit: 8f57f907c98d5388217caeb8b8f5b9f7ef46c629
+  test-r-dev-duckdb: !Task
+    name: test-r-dev-duckdb
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        R_DUCKDB_DEV: true
+      image: ubuntu-r-only-r
+
+    branch: actions-ca707146f9-github-test-r-dev-duckdb
+    commit: 02303eb899da95aa554898d8401038db22bac8cb
+  test-r-install-local: !Task
+    name: test-r-install-local
+    ci: github
+    template: r/github.macos-linux.local.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-install-local
+    commit: eefc777b1cd448d1ac4a995f7cc35ec5aa45157c
+  test-conda-cpp: !Task
+    name: test-conda-cpp
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: conda-cpp
+    branch: actions-ca707146f9-github-test-conda-cpp
+    commit: f425253d5a71c82f109f7ebfea808201213fecb5
+  test-debian-13-cpp-i386: !Task
+    name: test-debian-13-cpp-i386
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARCH: i386
+        DEBIAN: '13'
+      flags: -e ARROW_AZURE=OFF -e ARROW_S3=OFF -e ARROW_GANDIVA=OFF
+      image: debian-cpp
+      # This can be unpinned to use latest once the following issue is solved:
+      # https://github.com/actions/runner-images/issues/14790
+      runs_on: ubuntu-24.04
+
+    branch: actions-ca707146f9-github-test-debian-13-cpp-i386
+    commit: a62714092ee348d5b0504d8e57f9f83571916827
+  test-conda-python-3.11-hdfs-2.10.2: !Task
+    name: test-conda-python-3.11-hdfs-2.10.2
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        HDFS: 2.10.2
+        PYTHON: '3.11'
+      image: conda-python-hdfs
+    branch: actions-ca707146f9-github-test-conda-python-3.11-hdfs-2.10.2
+    commit: de4bfff41a0c5033b2cc6f59dc88832ae2627bf3
+  test-ubuntu-24.04-cpp-thread-sanitizer: !Task
+    name: test-ubuntu-24.04-cpp-thread-sanitizer
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        # clang-tools and llvm version need to be synchronized so as
+        # to have the right llvm-symbolizer version
+        CLANG_TOOLS: 18
+        LLVM: 18
+        UBUNTU: 24.04
+      image: ubuntu-cpp-thread-sanitizer
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-cpp-thread-sanitizer
+    commit: bdf301e49af69e536f0de380a2dacdcc55c84629
+  example-cpp-tutorial: !Task
+    name: example-cpp-tutorial
+    ci: github
+    template: cpp-examples/github.linux.yml
+    artifacts: []
+    params:
+      type: tutorial_examples
+      run: tutorial
+
+############################## Utility tasks ############################
+    branch: actions-ca707146f9-github-example-cpp-tutorial
+    commit: 1fc7e059eea51962ec9ce6b4ebb62e3cfafefdc4
+  test-r-offline-maximal: !Task
+    name: test-r-offline-maximal
+    ci: github
+    template: r/github.linux.offline.build.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-offline-maximal
+    commit: 6daa7f3b67b81ea61ca06c588af375c95123ff1c
+  test-conda-python-3.11-hypothesis: !Task
+    name: test-conda-python-3.11-hypothesis
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: 3.11
+        HYPOTHESIS_PROFILE: ci
+        PYARROW_TEST_HYPOTHESIS: ON
+        # limit to execute hypothesis tests only
+        PYTEST_ARGS: -m hypothesis -W error
+      image: conda-python-pandas
+
+    branch: actions-ca707146f9-github-test-conda-python-3.11-hypothesis
+    commit: 844c9d7b672baa1e1e115478ab0b923fff1d0677
+  test-ubuntu-ruby: !Task
+    name: test-ubuntu-ruby
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: ubuntu-ruby
+
+    branch: actions-ca707146f9-github-test-ubuntu-ruby
+    commit: 75fb66223d05ff53112e280a02039025bdefad8c
+  test-debian-13-python-3-i386: !Task
+    name: test-debian-13-python-3-i386
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARCH: i386
+        DEBIAN: '13'
+      flags: -e ARROW_S3=OFF -e ARROW_GANDIVA=OFF
+      image: debian-python
+      # This can be unpinned to use latest once the following issue is solved:
+      # https://github.com/actions/runner-images/issues/14790
+      runs_on: ubuntu-24.04
+
+    branch: actions-ca707146f9-github-test-debian-13-python-3-i386
+    commit: 57964bb809f16a187d2795a96fb1fc7bc1451c2b
+  test-r-linux-valgrind: !Task
+    name: test-r-linux-valgrind
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARROW_R_DEV: 'TRUE'
+      image: ubuntu-r-valgrind
+      timeout: 330 # 5.5 hours
+
+    branch: actions-ca707146f9-github-test-r-linux-valgrind
+    commit: 9245f10e35c380264f6efed02a99e2d3827c2ceb
+  test-debian-c-glib: !Task
+    name: test-debian-c-glib
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: debian-c-glib
+    branch: actions-ca707146f9-github-test-debian-c-glib
+    commit: 7e8370847a8a7dbe0d828a03c4e1d4900f7ac655
+  test-conda-python-3.14: !Task
+    name: test-conda-python-3.14
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.14'
+        # Temporarily disable error on Warning: https://github.com/apache/arrow/issues/38239
+        # PYTEST_ARGS: "-W error -W 'ignore:Setting custom ClientSession:DeprecationWarning'"
+      image: conda-python
+
+    branch: actions-ca707146f9-github-test-conda-python-3.14
+    commit: 1a7a8ee68894ff588daf22b875f124171221dc34
+  test-r-gcc-11: !Task
+    name: test-r-gcc-11
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        GCC: 11
+      image: ubuntu-r-only-r
+
+  # This also has -flto=auto
+    branch: actions-ca707146f9-github-test-r-gcc-11
+    commit: 9d1040d27ea15dd7b010bcfb3dbc04a5ca053514
+  test-r-linux-rchk: !Task
+    name: test-r-linux-rchk
+    ci: github
+    template: r/github.linux.rchk.yml
+    artifacts: []
+    params: {}
+    branch: actions-ca707146f9-github-test-r-linux-rchk
+    commit: d74dcf86b6a9468d36260e9873d8a4ff83695189
+  test-r-ubuntu-22.04: !Task
+    name: test-r-ubuntu-22.04
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        R_PRUNE_DEPS: true
+      image: ubuntu-r-only-r
+
+  # This also has -flto=auto
+    branch: actions-ca707146f9-github-test-r-ubuntu-22.04
+    commit: 7f292fe09ad6c3ce5ff87cbcccee1ec10d8f9d4d
+  test-conda-python-3.11-dask-latest: !Task
+    name: test-conda-python-3.11-dask-latest
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: 3.11
+        DASK: latest
+      # use the latest dask release, so prevent reusing any cached layers
+      flags: --no-leaf-cache
+      image: conda-python-dask
+    branch: actions-ca707146f9-github-test-conda-python-3.11-dask-latest
+    commit: fcb81aba6b227794fa67b290d5a9f6ccdef6a105
+  example-cpp-minimal-build-static-system-dependency: !Task
+    name: example-cpp-minimal-build-static-system-dependency
+    ci: github
+    template: cpp-examples/github.linux.yml
+    artifacts: []
+    params:
+      type: minimal_build
+      run: static-system-dependency
+
+    branch: 
+      actions-ca707146f9-github-example-cpp-minimal-build-static-system-dependency
+    commit: e2b1f06fc13a7e6fbd6a181a006e86d76b793836
+  test-conda-python-3.11-spark-master: !Task
+    name: test-conda-python-3.11-spark-master
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        PYTHON: '3.11'
+        SPARK: master
+        TEST_PYARROW_ONLY: 'false'
+        NUMPY: latest
+        JDK: '21'
+      fetch_depth: 0
+      # Fetch the latest Spark master instead of reusing a cached checkout
+      flags: --no-leaf-cache
+      image: conda-python-spark
+      timeout: 90
+
+    branch: actions-ca707146f9-github-test-conda-python-3.11-spark-master
+    commit: 4a2dac65ea8c68ebcaf5e1aa2abb83de429bbc0e
+  test-r-gcc-12: !Task
+    name: test-r-gcc-12
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        GCC: 12
+      image: ubuntu-r-only-r
+
+    branch: actions-ca707146f9-github-test-r-gcc-12
+    commit: 9273b328813bd06ddaabf92cb13f5ba760917e06
+  test-ubuntu-22.04-cpp-bundled: !Task
+    name: test-ubuntu-22.04-cpp-bundled
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: ubuntu-cpp-bundled
+
+    branch: actions-ca707146f9-github-test-ubuntu-22.04-cpp-bundled
+    commit: 32ff413a66ca8e5358485c8e57101c3009545cb5
+  test-ubuntu-22.04-cpp: !Task
+    name: test-ubuntu-22.04-cpp
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+      image: ubuntu-cpp
+
+    branch: actions-ca707146f9-github-test-ubuntu-22.04-cpp
+    commit: 450f3b7aad3b8e8c8eb27ca3a842104d0b756e7a
+  test-ubuntu-24.04-cpp: !Task
+    name: test-ubuntu-24.04-cpp
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 24.04
+      image: ubuntu-cpp
+
+    branch: actions-ca707146f9-github-test-ubuntu-24.04-cpp
+    commit: 6ebd1a11a35e10adae7a7c44858d50f81dd1d9b8
+params:
+  pr_number: 55907
+branch: actions-ca707146f9
