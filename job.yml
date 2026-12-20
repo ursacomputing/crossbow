@@ -1,0 +1,290 @@
+!Job
+target: !Target
+  head: bca46a905f722f23cf65ed4e08105bac71065183
+  email: unknown
+  branch: maint-27.0.0-r
+  remote: https://github.com/apache/arrow.git
+  github_repo: apache/arrow
+  version: 28.0.0.dev1
+  r_version: 27.0.0
+  no_rc_version: 28.0.0.dev1
+  no_rc_r_version: 27.0.0
+  no_rc_no_dev_version: 28.0.0
+  no_rc_semver_version: 28.0.0-dev1
+  no_rc_snapshot_version: 28.0.0-SNAPSHOT
+  so_version: '2800'
+tasks:
+  test-r-extra-packages: !Task
+    name: test-r-extra-packages
+    ci: github
+    template: r/github.linux.extra.packages.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-extra-packages
+    commit: 7ec0d5a09bc7739bc48de712b7cc1be8c38b4fd4
+  test-r-dev-duckdb: !Task
+    name: test-r-dev-duckdb
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        R_DUCKDB_DEV: true
+      image: ubuntu-r-only-r
+
+    branch: actions-4a97b69792-github-test-r-dev-duckdb
+    commit: ef9e1a08805d468492a16f9b705b465e4c06bb4b
+  r-recheck-most: !Task
+    name: r-recheck-most
+    ci: github
+    template: r/github.recheck.yml
+    artifacts: []
+    params:
+      which: most
+
+  ########################### Release verification ############################
+
+  ######################## Linux verification #################################
+
+    branch: actions-4a97b69792-github-r-recheck-most
+    commit: 66fa0634da300652007679ad225bbebd3f9cd571
+  test-r-macos-as-cran: !Task
+    name: test-r-macos-as-cran
+    ci: github
+    template: r/github.macos.cran.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-macos-as-cran
+    commit: f60aed11a090c0afaa447b00878f819bb74bdf39
+  test-r-linux-as-cran: !Task
+    name: test-r-linux-as-cran
+    ci: github
+    template: r/github.linux.cran.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-linux-as-cran
+    commit: 38a30e7506288a1d0359a098195baeacfabce9b9
+  test-r-m1-san: !Task
+    name: test-r-m1-san
+    ci: github
+    template: r/github.macos.m1san.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-m1-san
+    commit: 657161631ca8100e8fe34b518f97eb33b6335f82
+  test-r-install-local: !Task
+    name: test-r-install-local
+    ci: github
+    template: r/github.macos-linux.local.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-install-local
+    commit: 2b6d362a792cc341726c8281f285e5ecd09fa517
+  test-r-gcc-12: !Task
+    name: test-r-gcc-12
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        GCC: 12
+      image: ubuntu-r-only-r
+
+    branch: actions-4a97b69792-github-test-r-gcc-12
+    commit: 0da91ce46f9311175fabea3e1bb3b0a39d3f2c84
+  r-binary-packages: !Task
+    name: r-binary-packages
+    ci: github
+    template: r/github.packages.yml
+    artifacts:
+    - r-libarrow-windows-x86_64-rtools40-27.0.0\.zip
+    - r-libarrow-windows-x86_64-rtools45-27.0.0\.zip
+    - r-libarrow-windows-arm64-rtools45-27.0.0\.zip
+    - r-libarrow-linux-x86_64-27.0.0\.zip
+    - r-libarrow-linux-arm64-27.0.0\.zip
+    - r-libarrow-darwin-arm64-27.0.0\.zip
+    - r-libarrow-darwin-x86_64-27.0.0\.zip
+    - r-pkg__bin__windows__contrib__4.5__arrow_27.0.0\.zip
+    - r-pkg__bin__windows__contrib__4.6__arrow_27.0.0\.zip
+    - r-pkg__bin__windows__arm64__contrib__4.6__arrow_27.0.0\.zip
+    - r-pkg__bin__macosx__big-sur-x86_64__contrib__4.5__arrow_27.0.0\.tgz
+    - r-pkg__bin__macosx__big-sur-x86_64__contrib__4.6__arrow_27.0.0\.tgz
+    - r-pkg__bin__macosx__big-sur-arm64__contrib__4.5__arrow_27.0.0\.tgz
+    - r-pkg__bin__macosx__sonoma-arm64__contrib__4.6__arrow_27.0.0\.tgz
+    - r-pkg__src__contrib__arrow_27.0.0\.tar\.gz
+    params:
+      custom_version: Unset
+    branch: actions-4a97b69792-github-r-binary-packages
+    commit: d40d57d9a36ec64ba2ba862502a80e7774f13df3
+  test-r-offline-vendored: !Task
+    name: test-r-offline-vendored
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      flags: >-
+        -e ARROW_R_TEST_OFFLINE=true
+        -e NOT_CRAN=false
+        -e SKIP_VIGNETTES=true
+        -e ARROW_SOURCE_HOME=''
+        -e ARROW_WITH_BZ2=ON
+        -e ARROW_R_EXPECTED_FEATURES=dataset,parquet,json,mimalloc,re2,utf8proc,snappy,gzip,lz4,bz2
+      image: r
+      # A full libarrow build with 2 cores (NOT_CRAN=false) and no sccache
+      # (it's offline)
+      timeout: 180
+
+  # This one has -flto=auto
+    branch: actions-4a97b69792-github-test-r-offline-vendored
+    commit: af0d0561486e6a099731cfc4c14b69d87d2bddae
+  test-r-versions: !Task
+    name: test-r-versions
+    ci: github
+    template: r/github.linux.versions.yml
+    artifacts: []
+    params:
+      MATRIX: ${{ matrix.r_version }}
+
+    branch: actions-4a97b69792-github-test-r-versions
+    commit: 5289a07924872819d1e1aea6010d95f91fb4ca62
+  test-r-depsource-system: !Task
+    name: test-r-depsource-system
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      flags: -e ARROW_DEPENDENCY_SOURCE=SYSTEM -e ARROW_GCS=OFF -e 
+        simdjson_SOURCE=BUNDLED -e xsimd_SOURCE=BUNDLED
+      image: ubuntu-r-only-r
+
+    branch: actions-4a97b69792-github-test-r-depsource-system
+    commit: 5e6562fa094a6c4089502a4e9a463a3b0f2f68f0
+  test-r-linux-sanitizers: !Task
+    name: test-r-linux-sanitizers
+    ci: github
+    template: r/github.linux.sanitizers.yml
+    artifacts: []
+    params:
+      timeout: 240 # 4 hours
+
+    branch: actions-4a97b69792-github-test-r-linux-sanitizers
+    commit: 4b3e896df4a61e0613ab607063eadca170a6733f
+  test-r-gcc-11: !Task
+    name: test-r-gcc-11
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        GCC: 11
+      image: ubuntu-r-only-r
+
+  # This also has -flto=auto
+    branch: actions-4a97b69792-github-test-r-gcc-11
+    commit: 9995e24102e7d835cc8deb531dad2a7465c793f8
+  test-r-fedora-clang: !Task
+    name: test-r-fedora-clang
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      image: fedora-r-clang
+      # R-devel built from source with Clang, simulating CRAN's
+      # r-devel-linux-x86_64-fedora-clang environment
+      timeout: 180 # 3 hours - R-devel build from source takes time
+
+    branch: actions-4a97b69792-github-test-r-fedora-clang
+    commit: 6ee351be17310ed6fceb572f32ce2a4bf22f3db6
+  test-r-alpine-linux-cran: !Task
+    name: test-r-alpine-linux-cran
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      image: alpine-linux-r
+
+    branch: actions-4a97b69792-github-test-r-alpine-linux-cran
+    commit: f08e442405febda0a2f9b98d21a2e1165b356afd
+  test-r-linux-valgrind: !Task
+    name: test-r-linux-valgrind
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        ARROW_R_DEV: 'TRUE'
+      image: ubuntu-r-valgrind
+      timeout: 330 # 5.5 hours
+
+    branch: actions-4a97b69792-github-test-r-linux-valgrind
+    commit: 9220803c9fda39813c19420990883a8479d3a2f4
+  test-r-wasm: !Task
+    name: test-r-wasm
+    ci: github
+    template: r/github.linux.r-wasm.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-wasm
+    commit: 3ccd4c43b6329527a2d885fac3726776edd02134
+  test-r-ubuntu-22.04: !Task
+    name: test-r-ubuntu-22.04
+    ci: github
+    template: docker-tests/github.linux.yml
+    artifacts: []
+    params:
+      env:
+        UBUNTU: 22.04
+        R_PRUNE_DEPS: true
+      image: ubuntu-r-only-r
+
+  # This also has -flto=auto
+    branch: actions-4a97b69792-github-test-r-ubuntu-22.04
+    commit: 352e865a00460ccf168a03911f7e8165edf02092
+  test-r-install-local-minsizerel: !Task
+    name: test-r-install-local-minsizerel
+    ci: github
+    template: r/github.macos-linux.local.yml
+    artifacts: []
+    params:
+      env:
+        CMAKE_BUILD_TYPE: MinSizeRel
+
+    branch: actions-4a97b69792-github-test-r-install-local-minsizerel
+    commit: 5dcf47ecec3dc7bebfa60fcb4f35ba8b74c16591
+  test-r-offline-maximal: !Task
+    name: test-r-offline-maximal
+    ci: github
+    template: r/github.linux.offline.build.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-offline-maximal
+    commit: 11651988dc8b3d234405e6216c1316d8f268220d
+  test-r-devdocs: !Task
+    name: test-r-devdocs
+    ci: github
+    template: r/github.devdocs.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-devdocs
+    commit: 2bf4d93c36e0c55fe9e13b6affb99e98e3402ae3
+  test-r-arrow-backwards-compatibility: !Task
+    name: test-r-arrow-backwards-compatibility
+    ci: github
+    template: r/github.linux.arrow.version.back.compat.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-arrow-backwards-compatibility
+    commit: aa8b44395b7c0d926d5113397f7c875774c9e95b
+  test-r-linux-rchk: !Task
+    name: test-r-linux-rchk
+    ci: github
+    template: r/github.linux.rchk.yml
+    artifacts: []
+    params: {}
+    branch: actions-4a97b69792-github-test-r-linux-rchk
+    commit: 98d00919700b32510fa6ada4f051e5d43be57b58
+params:
+  pr_number: 56324
+branch: actions-4a97b69792
